@@ -1,0 +1,177 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workout Slayer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <main class="left-panel">
+      <header class="title-bar">
+        <div class="brand">
+          <div class="brand-row">
+            <h1>Workout Slayer</h1>
+            <span class="badge">Prototype</span>
+          </div>
+          <p class="subtitle">Real-time movement combat. Auto-detects squats and curls.</p>
+        </div>
+        <div class="controls-block">
+          <div class="controls">
+            <button id="startBtn" class="btn primary">Start</button>
+            <button id="stopBtn" class="btn" disabled>Stop</button>
+          </div>
+          <label class="mode-select">
+            <span>Exercise</span>
+            <select id="exerciseSelect">
+              <option value="auto" selected>Auto-detect</option>
+              <option value="squat">Squats only</option>
+              <option value="curl">Curls only</option>
+            </select>
+          </label>
+          <p class="controls-hint">Press Start and hold still for 1 second to calibrate.</p>
+        </div>
+      </header>
+      <section class="status-strip">
+        <span class="pill live">Live tracking</span>
+        <span class="pill">Auto-detect: Squat / Curl</span>
+        <span class="pill">Goal: Defend the hero</span>
+        <span class="pill">Challenge gates enabled</span>
+      </section>
+      <section class="game-shell">
+        <div id="game" class="game"></div>
+        <div id="gameOverlay" class="game-overlay hidden">
+          <div class="overlay-card">
+            <h2 id="overlayTitle">Ready?</h2>
+            <p id="overlayMsg">Press Start to calibrate and play.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="right-panel">
+      <section class="demo-card">
+        <div class="demo-header">
+          <div>
+            <h2>Session</h2>
+            <p>Live metrics from this run only.</p>
+          </div>
+          <span class="badge soft">Demo</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">Duration</span>
+            <span id="sessionDuration" class="meta-value">00:00</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Total reps</span>
+            <span id="totalReps" class="meta-value">0</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Best streak</span>
+            <span id="bestStreak" class="meta-value">x0</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Challenge win rate</span>
+            <span id="challengeRate" class="meta-value">--</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="camera-card">
+        <div class="camera-wrap">
+          <video id="video" class="camera-video" playsinline muted></video>
+          <canvas id="poseCanvas" class="pose-canvas"></canvas>
+          <div id="cameraStatus" class="camera-status">Camera idle.</div>
+        </div>
+      </section>
+
+      <section class="guide-card">
+        <div class="guide-header">
+          <h3>Form guide</h3>
+          <span class="guide-note">Follow the motion</span>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-item" data-guide="squat">
+            <div class="guide-title">Squat</div>
+            <div class="guide-media">
+              <video class="guide-video" autoplay loop muted playsinline>
+                <source src="Woman doing Squats.mp4" type="video/mp4" />
+              </video>
+            </div>
+          </div>
+          <div class="guide-item" data-guide="curl">
+            <div class="guide-title">Curl</div>
+            <div class="guide-media">
+              <video class="guide-video" autoplay loop muted playsinline>
+                <source src="Man Doing Barbell Bicep Curl Exercise For Arm.mp4" type="video/mp4" />
+              </video>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-card">
+        <div class="stat-row">
+          <div class="stat-label">Reps</div>
+          <div id="repCount" class="stat-value">0</div>
+        </div>
+        <div class="stat-row angles">
+          <div class="angle-box">
+            <div class="angle-label">Knee L</div>
+            <div id="kneeLeft" class="angle-value">--</div>
+          </div>
+          <div class="angle-box">
+            <div class="angle-label">Knee R</div>
+            <div id="kneeRight" class="angle-value">--</div>
+          </div>
+        </div>
+        <div class="stat-row angles">
+          <div class="angle-box">
+            <div class="angle-label">Elbow L</div>
+            <div id="elbowLeft" class="angle-value">--</div>
+          </div>
+          <div class="angle-box">
+            <div class="angle-label">Elbow R</div>
+            <div id="elbowRight" class="angle-value">--</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-label">Form</div>
+          <div id="formStatus" class="form-badge neutral">Stand tall</div>
+        </div>
+        <div class="streak-block">
+          <div class="streak-head">
+            <span>Streak</span>
+            <span id="streakText">x0 (+0 dmg)</span>
+          </div>
+          <div class="streak-bar">
+            <div id="streakFill" class="streak-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="instructions-card">
+        <h3>Quick start</h3>
+        <ol>
+          <li>Stand in view. Upper body is enough for curls.</li>
+          <li>Select Auto, Squats only, or Curls only.</li>
+          <li>Press <strong>Start</strong> and hold still for 1 second.</li>
+          <li>Do clean squats or curls to attack and clear gates.</li>
+        </ol>
+        <p class="hint">Tip: For squats, show full body; bright, even light helps.</p>
+      </section>
+    </aside>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.70.0/dist/phaser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
